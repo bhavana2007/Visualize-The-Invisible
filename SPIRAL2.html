@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiral Matrix Traversal Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            width: 120px;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: #fff;
+        }
+
+        .status-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .status-card h3 {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .status-card .value {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .direction-right { color: #4facfe; }
+        .direction-down { color: #43e97b; }
+        .direction-left { color: #fa709a; }
+        .direction-up { color: #fee140; }
+
+        .direction-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .direction-arrow {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .direction-arrow.active {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .direction-arrow.right.active {
+            background: rgba(79, 172, 254, 0.3);
+            color: #4facfe;
+        }
+
+        .direction-arrow.down.active {
+            background: rgba(67, 233, 123, 0.3);
+            color: #43e97b;
+        }
+
+        .direction-arrow.left.active {
+            background: rgba(250, 112, 154, 0.3);
+            color: #fa709a;
+        }
+
+        .direction-arrow.up.active {
+            background: rgba(254, 225, 64, 0.3);
+            color: #fee140;
+        }
+
+        .matrix-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding: 10px;
+        }
+
+        .matrix {
+            display: grid;
+            gap: 8px;
+        }
+
+        .cell {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .cell .order {
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .cell.current {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
+        }
+
+        .cell.current.right {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .cell.current.down {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .cell.current.left {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .cell.current.up {
+            background: linear-gradient(135deg, #fee140 0%, #fa709a 100%);
+        }
+
+        .cell.visited {
+            background: rgba(102, 126, 234, 0.4);
+            border: 2px solid rgba(102, 126, 234, 0.6);
+        }
+
+        .cell.visited.right {
+            background: rgba(79, 172, 254, 0.3);
+            border-color: #4facfe;
+        }
+
+        .cell.visited.down {
+            background: rgba(67, 233, 123, 0.3);
+            border-color: #43e97b;
+        }
+
+        .cell.visited.left {
+            background: rgba(250, 112, 154, 0.3);
+            border-color: #fa709a;
+        }
+
+        .cell.visited.up {
+            background: rgba(254, 225, 64, 0.3);
+            border-color: #fee140;
+        }
+
+        .traversal-output {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+
+        .traversal-output h3 {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .output-values {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .output-value {
+            background: rgba(102, 126, 234, 0.3);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .legend-color.right { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .legend-color.down { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .legend-color.left { background: linear-gradient(135deg, #fa709a 0%, rgba(250, 112, 154, 0.3)); }
+        .legend-color.up { background: linear-gradient(135deg, #fee140 0%, #fa709a 100%); }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .cell {
+                width: 45px;
+                height: 45px;
+                font-size: 0.9rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Spiral Matrix Traversal</h1>
+        <p class="subtitle">Visualize step-by-step spiral order traversal (Right → Down → Left → Up)</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Rows:</label>
+                <input type="number" id="rows" value="4" min="2" max="8">
+            </div>
+            <div class="control-group">
+                <label>Cols:</label>
+                <input type="number" id="cols" value="4" min="2" max="8">
+            </div>
+            <div class="control-group">
+                <label>Speed:</label>
+                <input type="range" id="speed" min="100" max="1500" value="600">
+            </div>
+            <button class="btn-secondary" onclick="generateMatrix()">Generate</button>
+            <button class="btn-primary" id="startBtn" onclick="startTraversal()">▶ Start</button>
+            <button class="btn-danger" onclick="resetVisualization()">↺ Reset</button>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-card">
+                <h3>Current Step</h3>
+                <div class="value" id="currentStep">0 / 0</div>
+            </div>
+            <div class="status-card">
+                <h3>Direction</h3>
+                <div class="value" id="currentDirection">—</div>
+            </div>
+            <div class="status-card">
+                <h3>Current Value</h3>
+                <div class="value" id="currentValue">—</div>
+            </div>
+            <div class="status-card">
+                <h3>Position</h3>
+                <div class="value" id="currentPosition">—</div>
+            </div>
+        </div>
+
+        <div class="direction-indicator">
+            <div class="direction-arrow right" id="arrow-right">→</div>
+            <div class="direction-arrow down" id="arrow-down">↓</div>
+            <div class="direction-arrow left" id="arrow-left">←</div>
+            <div class="direction-arrow up" id="arrow-up">↑</div>
+        </div>
+
+        <div class="matrix-container">
+            <div class="matrix" id="matrix"></div>
+        </div>
+
+        <div class="traversal-output">
+            <h3>Traversal Order</h3>
+            <div class="output-values" id="outputValues">
+                <span style="color: rgba(255,255,255,0.5);">Click Start to begin...</span>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color right"></div>
+                <span>Right →</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color down"></div>
+                <span>Down ↓</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color left"></div>
+                <span>Left ←</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color up"></div>
+                <span>Up ↑</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        let matrix = [];
+        let rows = 4;
+        let cols = 4;
+        let traversalSteps = [];
+        let currentStepIndex = 0;
+        let isRunning = false;
+        let animationTimeout = null;
+
+        
+        const directions = {
+            'right': { symbol: '→', class: 'right', arrow: 'arrow-right' },
+            'down': { symbol: '↓', class: 'down', arrow: 'arrow-down' },
+            'left': { symbol: '←', class: 'left', arrow: 'arrow-left' },
+            'up': { symbol: '↑', class: 'up', arrow: 'arrow-up' }
+        };
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            generateMatrix();
+        });
+
+        
+        function generateMatrix() {
+            resetVisualization();
+            
+            rows = parseInt(document.getElementById('rows').value) || 4;
+            cols = parseInt(document.getElementById('cols').value) || 4;
+            
+            
+            rows = Math.max(2, Math.min(8, rows));
+            cols = Math.max(2, Math.min(8, cols));
+            
+            document.getElementById('rows').value = rows;
+            document.getElementById('cols').value = cols;
+
+            
+            matrix = [];
+            let value = 1;
+            for (let i = 0; i < rows; i++) {
+                matrix[i] = [];
+                for (let j = 0; j < cols; j++) {
+                    matrix[i][j] = value++;
+                }
+            }
+
+            
+            calculateSpiralTraversal();
+            
+        
+            renderMatrix();
+            
+           
+            document.getElementById('currentStep').textContent = `0 / ${traversalSteps.length}`;
+        }
+
+      
+        function calculateSpiralTraversal() {
+            traversalSteps = [];
+            
+            let top = 0, bottom = rows - 1;
+            let left = 0, right = cols - 1;
+            let order = 1;
+
+            while (top <= bottom && left <= right) {
+                
+                for (let col = left; col <= right; col++) {
+                    traversalSteps.push({
+                        row: top,
+                        col: col,
+                        value: matrix[top][col],
+                        direction: 'right',
+                        order: order++
+                    });
+                }
+                top++;
+
+                
+                for (let row = top; row <= bottom; row++) {
+                    traversalSteps.push({
+                        row: row,
+                        col: right,
+                        value: matrix[row][right],
+                        direction: 'down',
+                        order: order++
+                    });
+                }
+                right--;
+
+                
+                if (top <= bottom) {
+                    for (let col = right; col >= left; col--) {
+                        traversalSteps.push({
+                            row: bottom,
+                            col: col,
+                            value: matrix[bottom][col],
+                            direction: 'left',
+                            order: order++
+                        });
+                    }
+                    bottom--;
+                }
+
+                
+                if (left <= right) {
+                    for (let row = bottom; row >= top; row--) {
+                        traversalSteps.push({
+                            row: row,
+                            col: left,
+                            value: matrix[row][left],
+                            direction: 'up',
+                            order: order++
+                        });
+                    }
+                    left++;
+                }
+            }
+        }
+
+        
+        function renderMatrix() {
+            const matrixEl = document.getElementById('matrix');
+            matrixEl.style.gridTemplateColumns = `repeat(${cols}, 55px)`;
+            matrixEl.innerHTML = '';
+
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${i}-${j}`;
+                    cell.innerHTML = `${matrix[i][j]}<span class="order" id="order-${i}-${j}"></span>`;
+                    matrixEl.appendChild(cell);
+                }
+            }
+        }
+
+        
+        function startTraversal() {
+            const btn = document.getElementById('startBtn');
+            
+            if (isRunning) {
+               
+                isRunning = false;
+                btn.textContent = '▶ Resume';
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-primary');
+                if (animationTimeout) {
+                    clearTimeout(animationTimeout);
+                }
+            } else {
+                
+                isRunning = true;
+                btn.textContent = '⏸ Pause';
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-success');
+                
+                if (currentStepIndex === 0) {
+                    document.getElementById('outputValues').innerHTML = '';
+                }
+                
+                runNextStep();
+            }
+        }
+
+        
+        function runNextStep() {
+            if (!isRunning || currentStepIndex >= traversalSteps.length) {
+                if (currentStepIndex >= traversalSteps.length) {
+                    
+                    isRunning = false;
+                    const btn = document.getElementById('startBtn');
+                    btn.textContent = '✓ Done';
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-secondary');
+                    
+                    
+                    document.querySelectorAll('.cell.current').forEach(cell => {
+                        cell.classList.remove('current');
+                    });
+                    
+                    
+                    document.querySelectorAll('.direction-arrow').forEach(arrow => {
+                        arrow.classList.remove('active');
+                    });
+                }
+                return;
+            }
+
+            const step = traversalSteps[currentStepIndex];
+            const prevStep = currentStepIndex > 0 ? traversalSteps[currentStepIndex - 1] : null;
+
+            
+            if (prevStep) {
+                const prevCell = document.getElementById(`cell-${prevStep.row}-${prevStep.col}`);
+                prevCell.classList.remove('current');
+                prevCell.classList.add('visited', directions[prevStep.direction].class);
+            }
+
+            
+            const currentCell = document.getElementById(`cell-${step.row}-${step.col}`);
+            currentCell.classList.add('current', directions[step.direction].class);
+            
+           
+            document.getElementById(`order-${step.row}-${step.col}`).textContent = step.order;
+
+            
+            document.querySelectorAll('.direction-arrow').forEach(arrow => {
+                arrow.classList.remove('active');
+            });
+            document.getElementById(directions[step.direction].arrow).classList.add('active');
+
+            
+            document.getElementById('currentStep').textContent = `${currentStepIndex + 1} / ${traversalSteps.length}`;
+            
+            const dirInfo = directions[step.direction];
+            document.getElementById('currentDirection').innerHTML = 
+                `<span class="direction-${step.direction}">${dirInfo.symbol} ${step.direction.toUpperCase()}</span>`;
+            
+            document.getElementById('currentValue').textContent = step.value;
+            document.getElementById('currentPosition').textContent = `[${step.row}, ${step.col}]`;
+
+           
+            const outputEl = document.getElementById('outputValues');
+            const valueSpan = document.createElement('span');
+            valueSpan.className = 'output-value';
+            valueSpan.textContent = step.value;
+            outputEl.appendChild(valueSpan);
+
+            currentStepIndex++;
+
+            
+            const speed = parseInt(document.getElementById('speed').value);
+            animationTimeout = setTimeout(runNextStep, 1600 - speed);
+        }
+
+     
+        function resetVisualization() {
+            isRunning = false;
+            currentStepIndex = 0;
+            
+            if (animationTimeout) {
+                clearTimeout(animationTimeout);
+            }
+
+            
+            const btn = document.getElementById('startBtn');
+            btn.textContent = '▶ Start';
+            btn.classList.remove('btn-success', 'btn-secondary');
+            btn.classList.add('btn-primary');
+
+            
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.className = 'cell';
+            });
+            
+            document.querySelectorAll('.cell .order').forEach(order => {
+                order.textContent = '';
+            });
+
+            
+            document.querySelectorAll('.direction-arrow').forEach(arrow => {
+                arrow.classList.remove('active');
+            });
+
+            
+            document.getElementById('currentStep').textContent = `0 / ${traversalSteps.length}`;
+            document.getElementById('currentDirection').textContent = '—';
+            document.getElementById('currentValue').textContent = '—';
+            document.getElementById('currentPosition').textContent = '—';
+
+            
+            document.getElementById('outputValues').innerHTML = 
+                '<span style="color: rgba(255,255,255,0.5);">Click Start to begin...</span>';
+        }
+    </script>
+</body>
+</html>

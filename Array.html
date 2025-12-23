@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product of Array Except Self Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #09195f 0%, #725c87 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgb(125, 104, 104);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #111111;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #151615;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .array-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .array-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .array-cell {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .array-cell:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .array-cell.clickable:hover {
+            border-color: #141415;
+        }
+
+        .cell-index {
+            position: absolute;
+            top: 5px;
+            font-size: 0.8em;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .cell-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .array-cell.highlight {
+            background: #ffd93d;
+            border-color: #ffc107;
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(255, 193, 7, 0.5);
+        }
+
+        .prefix-cell {
+            background: #fff3e0;
+            border-color: #ff9800;
+        }
+
+        .suffix-cell {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .result-cell {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+        }
+
+        .explanation {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .formula {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            border: 2px solid #e0e0e0;
+        }
+
+        .step-info {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #f57c00;
+            border: 2px solid #ffc107;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 3px solid;
+        }
+
+        .final-result {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 30px;
+        }
+
+        .navigation-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .nav-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .step-counter {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+
+        .interactive-hint {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            animation: pulse-hint 2s infinite;
+        }
+
+        @keyframes pulse-hint {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Product of Array Except Self</h1>
+        <p class="subtitle">Watch how prefix and suffix products are calculated step by step (No Division!)</p>
+
+        <div class="controls">
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <label style="font-weight: bold;">Array Size:</label>
+                <input type="number" id="arraySize" value="5" min="3" max="10" 
+                       style="padding: 10px; border: 2px solid #0d0d0e; border-radius: 8px; width: 80px; font-size: 1em;">
+                <button onclick="createArrayInputs()">Set Size</button>
+            </div>
+        </div>
+
+        <div id="arrayInputSection" style="margin-bottom: 30px; display: none;">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <strong style="color: #0f0f10; font-size: 1.2em;">Enter Array Values:</strong>
+            </div>
+            <div id="arrayInputs" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 15px;"></div>
+            <div style="text-align: center;">
+                <button onclick="setCustomArray()" style="padding: 15px 30px; font-size: 1.1em;">
+                    ✓ Use These Values
+                </button>
+                <button onclick="generateRandomValues()">Generate Random Values</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" onclick="startVisualization()">Start Visualization</button>
+            <button onclick="resetVisualization()">Reset</button>
+        </div>
+
+        <div class="navigation-controls" id="navControls" style="display: none;">
+            <button class="nav-button" id="firstBtn" onclick="goToStep(0)">⏮ First</button>
+            <button class="nav-button" id="prevBtn" onclick="previousStep()">← Previous</button>
+            <span class="step-counter" id="stepCounter">Step 0 / 0</span>
+            <button class="nav-button" id="nextBtn" onclick="nextStep()">Next →</button>
+            <button class="nav-button" id="lastBtn" onclick="goToStep('last')">Last ⏭</button>
+        </div>
+
+        <div class="step-info" id="stepInfo">Click "Start Visualization" to begin</div>
+
+       
+        <div class="array-section">
+            <div class="section-title"> Original Array</div>
+            <div class="array-container" id="originalArray"></div>
+        </div>
+
+
+        <div class="array-section">
+            <div class="section-title"> Prefix Product Array (Left to Right)</div>
+            <div class="explanation" id="prefixExplanation">
+                <div class="explanation-title">How Prefix Product Works:</div>
+                <div class="formula">prefix[i] = product of all elements BEFORE index i</div>
+                <p>Each element stores the product of all elements BEFORE the current index</p>
+            </div>
+            <div class="array-container" id="prefixArray"></div>
+        </div>
+
+        
+        <div class="array-section">
+            <div class="section-title"> Suffix Product Array (Right to Left)</div>
+            <div class="explanation" id="suffixExplanation">
+                <div class="explanation-title">How Suffix Product Works:</div>
+                <div class="formula">suffix[i] = product of all elements AFTER index i</div>
+                <p>Each element stores the product of all elements AFTER the current index</p>
+            </div>
+            <div class="array-container" id="suffixArray"></div>
+        </div>
+
+
+        <div class="array-section">
+            <div class="section-title"> Result Array (Product Excluding Current Element)</div>
+            <div class="explanation" id="resultExplanation">
+                <div class="explanation-title">Excluding Current Element:</div>
+                <div class="formula">result[i] = prefix[i] × suffix[i]</div>
+                <p>Product of all elements except the element at index i (No Division Used!)</p>
+            </div>
+            <div class="array-container" id="resultArray"></div>
+        </div>
+
+        <div class="interactive-hint" id="interactiveHint" style="display: none;">
+             Click on any result cell above to see its detailed calculation proof!
+        </div>
+
+        <div id="finalResult"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box" style="background: #ffd93d; border-color: #21201f;"></div>
+                <span>Current Processing</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: #c0bbb5; border-color: #212120;"></div>
+                <span>Prefix Product</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: #e3f2fd; border-color: #131313;"></div>
+                <span>Suffix Product</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: #f3e5f5; border-color: #161516;"></div>
+                <span>Final Result</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let arr = [];
+        let prefix = [];
+        let suffix = [];
+        let result = [];
+        let isAnimating = false;
+        let isCompleted = false;
+        let currentManualStep = 0;
+        let totalSteps = 0;
+        let allSteps = [];
+
+        function createArrayInputs() {
+            if (isAnimating) return;
+            
+            const size = parseInt(document.getElementById('arraySize').value);
+            
+            if (size < 3 || size > 10) {
+                alert('Please enter a size between 3 and 10');
+                return;
+            }
+
+            const inputSection = document.getElementById('arrayInputSection');
+            const inputsDiv = document.getElementById('arrayInputs');
+            inputsDiv.innerHTML = '';
+
+            for (let i = 0; i < size; i++) {
+                const inputWrapper = document.createElement('div');
+                inputWrapper.style.display = 'flex';
+                inputWrapper.style.flexDirection = 'column';
+                inputWrapper.style.alignItems = 'center';
+                inputWrapper.style.gap = '5px';
+
+                const label = document.createElement('label');
+                label.textContent = `[${i}]`;
+                label.style.fontWeight = 'bold';
+                label.style.color = '#667eea';
+
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.id = `input-${i}`;
+                input.value = Math.floor(Math.random() * 9) + 2;
+                input.min = '1';
+                input.max = '9';
+                input.style.padding = '10px';
+                input.style.border = '2px solid #667eea';
+                input.style.borderRadius = '8px';
+                input.style.width = '70px';
+                input.style.fontSize = '1.1em';
+                input.style.textAlign = 'center';
+
+                inputWrapper.appendChild(label);
+                inputWrapper.appendChild(input);
+                inputsDiv.appendChild(inputWrapper);
+            }
+
+            inputSection.style.display = 'block';
+            document.getElementById('stepInfo').textContent = 'Enter your array values and click "Use These Values"';
+        }
+
+        function generateRandomValues() {
+            const inputs = document.querySelectorAll('#arrayInputs input');
+            inputs.forEach(input => {
+                input.value = Math.floor(Math.random() * 9) + 2;
+            });
+        }
+
+        function setCustomArray() {
+            if (isAnimating) return;
+            
+            const inputs = document.querySelectorAll('#arrayInputs input');
+            arr = [];
+            
+            inputs.forEach(input => {
+                const value = parseInt(input.value);
+                if (isNaN(value) || value < 1 || value > 9) {
+                    alert('Please enter valid numbers between 1 and 9');
+                    return;
+                }
+                arr.push(value);
+            });
+
+            if (arr.length === inputs.length) {
+                renderArrays();
+                document.getElementById('stepInfo').textContent = 'Array set! Click "Start Visualization" to begin';
+                document.getElementById('finalResult').innerHTML = '';
+            }
+        }
+
+        function generateNewArray() {
+            if (isAnimating) return;
+            
+            const size = parseInt(document.getElementById('arraySize').value) || 5;
+            arr = [];
+            for (let i = 0; i < size; i++) {
+                arr.push(Math.floor(Math.random() * 9) + 2);
+            }
+            
+            renderArrays();
+            document.getElementById('stepInfo').textContent = 'Array generated! Click "Start Visualization" to begin';
+            document.getElementById('finalResult').innerHTML = '';
+        }
+
+        function renderArrays() {
+            const originalDiv = document.getElementById('originalArray');
+            originalDiv.innerHTML = '';
+            arr.forEach((val, i) => {
+                const cell = document.createElement('div');
+                cell.className = 'array-cell';
+                cell.innerHTML = `
+                    <span class="cell-index">[${i}]</span>
+                    <span class="cell-value">${val}</span>
+                `;
+                originalDiv.appendChild(cell);
+            });
+
+            ['prefixArray', 'suffixArray', 'resultArray'].forEach(id => {
+                const div = document.getElementById(id);
+                div.innerHTML = '';
+                arr.forEach((val, i) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'array-cell';
+                    cell.id = `${id}-${i}`;
+                    cell.innerHTML = `
+                        <span class="cell-index">[${i}]</span>
+                        <span class="cell-value">?</span>
+                    `;
+                    
+                    
+                    if (id === 'resultArray') {
+                        cell.addEventListener('click', () => {
+                            if (isCompleted) {
+                                showProofForIndex(i);
+                            }
+                        });
+                    }
+                    
+                    div.appendChild(cell);
+                });
+            });
+        }
+
+        async function startVisualization() {
+            if (isAnimating) return;
+            if (arr.length === 0) {
+                generateNewArray();
+            }
+
+            isAnimating = true;
+            isCompleted = false;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('navControls').style.display = 'none';
+            document.getElementById('interactiveHint').style.display = 'none';
+
+            prefix = [];
+            suffix = [];
+            result = [];
+            allSteps = [];
+
+            await calculatePrefixProduct();
+            await calculateSuffixProduct();
+            await calculateResult();
+            showFinalResult();
+
+            document.getElementById('startBtn').disabled = false;
+            isAnimating = false;
+            isCompleted = true;
+            
+           
+            enableManualNavigation();
+        }
+
+        function enableManualNavigation() {
+            document.getElementById('navControls').style.display = 'flex';
+            document.getElementById('interactiveHint').style.display = 'block';
+            
+           
+            document.querySelectorAll('#resultArray .array-cell').forEach(cell => {
+                cell.classList.add('clickable');
+            });
+            
+            totalSteps = allSteps.length;
+            currentManualStep = totalSteps - 1;
+            updateStepCounter();
+        }
+
+        function goToStep(step) {
+            if (!isCompleted) return;
+            
+            if (step === 'last') {
+                currentManualStep = totalSteps - 1;
+            } else {
+                currentManualStep = Math.max(0, Math.min(step, totalSteps - 1));
+            }
+            
+            renderManualStep(currentManualStep);
+            updateStepCounter();
+        }
+
+        function nextStep() {
+            if (!isCompleted || currentManualStep >= totalSteps - 1) return;
+            currentManualStep++;
+            renderManualStep(currentManualStep);
+            updateStepCounter();
+        }
+
+        function previousStep() {
+            if (!isCompleted || currentManualStep <= 0) return;
+            currentManualStep--;
+            renderManualStep(currentManualStep);
+            updateStepCounter();
+        }
+
+        function updateStepCounter() {
+            document.getElementById('stepCounter').textContent = `Step ${currentManualStep + 1} / ${totalSteps}`;
+            
+            document.getElementById('firstBtn').disabled = currentManualStep === 0;
+            document.getElementById('prevBtn').disabled = currentManualStep === 0;
+            document.getElementById('nextBtn').disabled = currentManualStep === totalSteps - 1;
+            document.getElementById('lastBtn').disabled = currentManualStep === totalSteps - 1;
+        }
+
+        function renderManualStep(stepIndex) {
+            if (!allSteps[stepIndex]) return;
+            
+            const step = allSteps[stepIndex];
+            
+           
+            document.querySelectorAll('.array-cell').forEach(cell => {
+                cell.classList.remove('highlight');
+            });
+            
+           
+            document.getElementById('stepInfo').textContent = step.info;
+            
+            if (step.type === 'prefix') {
+                document.getElementById('prefixExplanation').innerHTML = step.explanation;
+                if (step.highlightOriginal !== undefined) {
+                    document.getElementById(`originalArray`).children[step.highlightOriginal].classList.add('highlight');
+                }
+                if (step.highlightTarget !== undefined) {
+                    document.getElementById(`prefixArray-${step.highlightTarget}`).classList.add('highlight');
+                }
+            } else if (step.type === 'suffix') {
+                document.getElementById('suffixExplanation').innerHTML = step.explanation;
+                if (step.highlightOriginal !== undefined) {
+                    document.getElementById(`originalArray`).children[step.highlightOriginal].classList.add('highlight');
+                }
+                if (step.highlightTarget !== undefined) {
+                    document.getElementById(`suffixArray-${step.highlightTarget}`).classList.add('highlight');
+                }
+            } else if (step.type === 'result') {
+                document.getElementById('resultExplanation').innerHTML = step.explanation;
+                if (step.highlightOriginal !== undefined) {
+                    document.getElementById(`originalArray`).children[step.highlightOriginal].classList.add('highlight');
+                }
+                if (step.highlightPrefix !== undefined) {
+                    document.getElementById(`prefixArray-${step.highlightPrefix}`).classList.add('highlight');
+                }
+                if (step.highlightSuffix !== undefined) {
+                    document.getElementById(`suffixArray-${step.highlightSuffix}`).classList.add('highlight');
+                }
+                if (step.highlightTarget !== undefined) {
+                    document.getElementById(`resultArray-${step.highlightTarget}`).classList.add('highlight');
+                }
+            }
+        }
+
+        function showProofForIndex(index) {
+            if (!isCompleted) return;
+            
+            
+            document.querySelectorAll('.array-cell').forEach(cell => {
+                cell.classList.remove('highlight');
+            });
+            
+            
+            document.getElementById(`resultArray-${index}`).classList.add('highlight');
+            document.getElementById(`originalArray`).children[index].classList.add('highlight');
+            document.getElementById(`prefixArray-${index}`).classList.add('highlight');
+            document.getElementById(`suffixArray-${index}`).classList.add('highlight');
+            
+          
+            let beforeElements = [];
+            let afterElements = [];
+            let allElements = [];
+            
+            for (let j = 0; j < index; j++) {
+                beforeElements.push(`arr[${j}]`);
+                allElements.push(arr[j]);
+            }
+            
+            for (let j = index + 1; j < arr.length; j++) {
+                afterElements.push(`arr[${j}]`);
+                allElements.push(arr[j]);
+            }
+
+            let proofText = '';
+            if (beforeElements.length > 0 && afterElements.length > 0) {
+                proofText = `${beforeElements.join(' × ')} × ${afterElements.join(' × ')}`;
+            } else if (beforeElements.length > 0) {
+                proofText = beforeElements.join(' × ');
+            } else if (afterElements.length > 0) {
+                proofText = afterElements.join(' × ');
+            } else {
+                proofText = '1 (no other elements)';
+            }
+
+            document.getElementById('stepInfo').textContent = 
+                `Showing proof for result[${index}] = ${result[index]}`;
+            
+            document.getElementById('resultExplanation').innerHTML = `
+                <div class="explanation-title"> Clicked: result[${index}] Calculation Proof</div>
+                <div class="formula">result[${index}] = product of all elements EXCEPT arr[${index}] (which is ${arr[index]})</div>
+                <div class="formula">result[${index}] = ${proofText}</div>
+                ${allElements.length > 0 ? `<div class="formula">result[${index}] = ${allElements.join(' × ')} = ${result[index]}</div>` : ''}
+                <p><strong>Proof:</strong> This is the product of prefix[${index}] (elements before) × suffix[${index}] (elements after)</p>
+                <p><strong>Calculation:</strong> prefix[${index}] × suffix[${index}] = ${prefix[index]} × ${suffix[index]} = ${result[index]}</p>
+                <p><strong>✓ Verified:</strong> All elements multiplied EXCEPT arr[${index}] = ${arr[index]}</p>
+            `;
+        }
+
+        async function calculatePrefixProduct() {
+            document.getElementById('stepInfo').textContent = ' Calculating Prefix Products (Product of elements BEFORE current index)...';
+            await sleep(1000);
+
+            for (let i = 0; i < arr.length; i++) {
+                highlightCell('originalArray', i);
+
+                let explanation = '';
+                
+                if (i === 0) {
+                    prefix[i] = 1;
+                    document.getElementById('stepInfo').textContent = 
+                        `prefix[${i}] = 1 (no elements before index 0)`;
+                    
+                    explanation = `
+                        <div class="explanation-title">Step ${i + 1}: Calculating prefix[${i}]</div>
+                        <div class="formula">prefix[${i}] = 1</div>
+                        <p><strong>Proof:</strong> There are no elements before index ${i}, so prefix[${i}] = 1 (identity for multiplication)</p>
+                    `;
+                } else {
+                    prefix[i] = prefix[i - 1] * arr[i - 1];
+                    
+                    let proofElements = [];
+                    for (let j = 0; j < i; j++) {
+                        proofElements.push(`arr[${j}]`);
+                    }
+                    
+                    let proofValues = [];
+                    for (let j = 0; j < i; j++) {
+                        proofValues.push(arr[j]);
+                    }
+                    
+                    document.getElementById('stepInfo').textContent = 
+                        `prefix[${i}] = prefix[${i-1}] × arr[${i-1}] = ${prefix[i-1]} × ${arr[i-1]} = ${prefix[i]}`;
+                    
+                    explanation = `
+                        <div class="explanation-title">Step ${i + 1}: Calculating prefix[${i}]</div>
+                        <div class="formula">prefix[${i}] = ${proofElements.join(' × ')}</div>
+                        <div class="formula">prefix[${i}] = ${proofValues.join(' × ')} = ${prefix[i]}</div>
+                        <p><strong>Proof:</strong> Product of all elements from index 0 to ${i-1}</p>
+                        <p><strong>Calculation:</strong> prefix[${i-1}] × arr[${i-1}] = ${prefix[i-1]} × ${arr[i-1]} = ${prefix[i]}</p>
+                    `;
+                }
+                
+                document.getElementById('prefixExplanation').innerHTML = explanation;
+                
+                
+                allSteps.push({
+                    type: 'prefix',
+                    index: i,
+                    info: document.getElementById('stepInfo').textContent,
+                    explanation: explanation,
+                    highlightOriginal: i,
+                    highlightTarget: i
+                });
+
+                const cell = document.getElementById(`prefixArray-${i}`);
+                cell.classList.add('prefix-cell', 'highlight');
+                cell.querySelector('.cell-value').textContent = prefix[i];
+
+                await sleep(1500);
+
+                cell.classList.remove('highlight');
+                unhighlightCell('originalArray', i);
+            }
+
+            await sleep(500);
+        }
+
+        async function calculateSuffixProduct() {
+            document.getElementById('stepInfo').textContent = ' Calculating Suffix Products (Product of elements AFTER current index)...';
+            await sleep(1000);
+
+            for (let i = arr.length - 1; i >= 0; i--) {
+                highlightCell('originalArray', i);
+
+                let explanation = '';
+                
+                if (i === arr.length - 1) {
+                    suffix[i] = 1;
+                    document.getElementById('stepInfo').textContent = 
+                        `suffix[${i}] = 1 (no elements after last index)`;
+                    
+                    explanation = `
+                        <div class="explanation-title">Step ${arr.length - i}: Calculating suffix[${i}]</div>
+                        <div class="formula">suffix[${i}] = 1</div>
+                        <p><strong>Proof:</strong> There are no elements after index ${i}, so suffix[${i}] = 1 (identity for multiplication)</p>
+                    `;
+                } else {
+                    suffix[i] = arr[i + 1] * suffix[i + 1];
+                    
+                    let proofElements = [];
+                    for (let j = i + 1; j < arr.length; j++) {
+                        proofElements.push(`arr[${j}]`);
+                    }
+                    
+                    let proofValues = [];
+                    for (let j = i + 1; j < arr.length; j++) {
+                        proofValues.push(arr[j]);
+                    }
+                    
+                    document.getElementById('stepInfo').textContent = 
+                        `suffix[${i}] = arr[${i+1}] × suffix[${i+1}] = ${arr[i+1]} × ${suffix[i+1]} = ${suffix[i]}`;
+                    
+                    explanation = `
+                        <div class="explanation-title">Step ${arr.length - i}: Calculating suffix[${i}]</div>
+                        <div class="formula">suffix[${i}] = ${proofElements.join(' × ')}</div>
+                        <div class="formula">suffix[${i}] = ${proofValues.join(' × ')} = ${suffix[i]}</div>
+                        <p><strong>Proof:</strong> Product of all elements from index ${i+1} to ${arr.length-1}</p>
+                        <p><strong>Calculation:</strong> arr[${i+1}] × suffix[${i+1}] = ${arr[i+1]} × ${suffix[i+1]} = ${suffix[i]}</p>
+                    `;
+                }
+                
+                document.getElementById('suffixExplanation').innerHTML = explanation;
+                
+                
+                allSteps.push({
+                    type: 'suffix',
+                    index: i,
+                    info: document.getElementById('stepInfo').textContent,
+                    explanation: explanation,
+                    highlightOriginal: i,
+                    highlightTarget: i
+                });
+
+                const cell = document.getElementById(`suffixArray-${i}`);
+                cell.classList.add('suffix-cell', 'highlight');
+                cell.querySelector('.cell-value').textContent = suffix[i];
+
+                await sleep(1500);
+
+                cell.classList.remove('highlight');
+                unhighlightCell('originalArray', i);
+            }
+
+            await sleep(500);
+        }
+
+        async function calculateResult() {
+            document.getElementById('stepInfo').textContent = ' Calculating Result (Product excluding current element)...';
+            await sleep(1000);
+
+            for (let i = 0; i < arr.length; i++) {
+                highlightCell('originalArray', i);
+                highlightCell('prefixArray', i);
+                highlightCell('suffixArray', i);
+
+                result[i] = prefix[i] * suffix[i];
+
+                
+                let beforeElements = [];
+                let afterElements = [];
+                let allElements = [];
+                
+                for (let j = 0; j < i; j++) {
+                    beforeElements.push(`arr[${j}]`);
+                    allElements.push(arr[j]);
+                }
+                
+                for (let j = i + 1; j < arr.length; j++) {
+                    afterElements.push(`arr[${j}]`);
+                    allElements.push(arr[j]);
+                }
+
+                let proofText = '';
+                if (beforeElements.length > 0 && afterElements.length > 0) {
+                    proofText = `${beforeElements.join(' × ')} × ${afterElements.join(' × ')}`;
+                } else if (beforeElements.length > 0) {
+                    proofText = beforeElements.join(' × ');
+                } else if (afterElements.length > 0) {
+                    proofText = afterElements.join(' × ');
+                } else {
+                    proofText = '1 (no other elements)';
+                }
+
+                document.getElementById('stepInfo').textContent = 
+                    `result[${i}] = prefix[${i}] × suffix[${i}] = ${prefix[i]} × ${suffix[i]} = ${result[i]}`;
+                
+                const explanation = `
+                    <div class="explanation-title">Step ${i + 1}: Calculating result[${i}]</div>
+                    <div class="formula">result[${i}] = product of all elements EXCEPT arr[${i}]</div>
+                    <div class="formula">result[${i}] = ${proofText}</div>
+                    ${allElements.length > 0 ? `<div class="formula">result[${i}] = ${allElements.join(' × ')} = ${result[i]}</div>` : ''}
+                    <p><strong>Proof:</strong> This is the product of prefix[${i}] (elements before) × suffix[${i}] (elements after)</p>
+                    <p><strong>Calculation:</strong> prefix[${i}] × suffix[${i}] = ${prefix[i]} × ${suffix[i]} = ${result[i]}</p>
+                    <p><strong>✓ Verified:</strong> All elements multiplied EXCEPT arr[${i}] = ${arr[i]}</p>
+                `;
+                
+                document.getElementById('resultExplanation').innerHTML = explanation;
+                
+               
+                allSteps.push({
+                    type: 'result',
+                    index: i,
+                    info: document.getElementById('stepInfo').textContent,
+                    explanation: explanation,
+                    highlightOriginal: i,
+                    highlightPrefix: i,
+                    highlightSuffix: i,
+                    highlightTarget: i
+                });
+
+                const cell = document.getElementById(`resultArray-${i}`);
+                cell.classList.add('result-cell', 'highlight');
+                cell.querySelector('.cell-value').textContent = result[i];
+
+                await sleep(2000);
+
+                cell.classList.remove('highlight');
+                unhighlightCell('originalArray', i);
+                unhighlightCell('prefixArray', i);
+                unhighlightCell('suffixArray', i);
+            }
+        }
+
+        function showFinalResult() {
+            document.getElementById('stepInfo').textContent = ' Visualization Complete!';
+            document.getElementById('finalResult').innerHTML = `
+                <div class="final-result">
+                    <div style="font-size: 1.8em; margin-bottom: 15px;"> Complete!</div>
+                    <div>Original Array: [${arr.join(', ')}]</div>
+                    <div>Result Array: [${result.join(', ')}]</div>
+                    <div style="margin-top: 15px; font-size: 0.9em; opacity: 0.9;">
+                        Each result[i] is the product of all elements except arr[i] - No division used!
+                    </div>
+                </div>
+            `;
+        }
+
+        function highlightCell(containerId, index) {
+            const cell = document.getElementById(`${containerId}-${index}`);
+            if (cell && !cell.classList.contains('prefix-cell') && 
+                !cell.classList.contains('suffix-cell') && 
+                !cell.classList.contains('result-cell')) {
+                cell.classList.add('highlight');
+            }
+        }
+
+        function unhighlightCell(containerId, index) {
+            const cell = document.getElementById(`${containerId}-${index}`);
+            if (cell) {
+                cell.classList.remove('highlight');
+            }
+        }
+
+        function resetVisualization() {
+            if (isAnimating) return;
+            isCompleted = false;
+            document.getElementById('navControls').style.display = 'none';
+            document.getElementById('interactiveHint').style.display = 'none';
+            allSteps = [];
+            currentManualStep = 0;
+            totalSteps = 0;
+            
+            
+            document.querySelectorAll('#resultArray .array-cell').forEach(cell => {
+                cell.classList.remove('clickable');
+            });
+            
+            generateNewArray();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        generateNewArray();
+    </script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balanced Parentheses Stack Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: monospace;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-examples {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .example-btn {
+            padding: 8px 15px;
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.85em;
+            cursor: pointer;
+            font-family: monospace;
+        }
+
+        .example-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .visualization {
+            margin-bottom: 30px;
+        }
+
+        .input-display {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            min-height: 60px;
+            align-items: center;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 10px;
+        }
+
+        .char {
+            min-width: 35px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-family: monospace;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+            background: white;
+            position: relative;
+            padding: 0 5px;
+        }
+
+        .char.bracket {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            font-size: 1.4em;
+        }
+
+        .char.other {
+            background: #f5f5f5;
+            border-color: #ddd;
+            color: #666;
+            font-size: 1em;
+        }
+
+        .char-index {
+            position: absolute;
+            top: -18px;
+            font-size: 0.65em;
+            color: #999;
+        }
+
+        .char.current {
+            background: #ffd93d;
+            border-color: #ffc107;
+            transform: scale(1.15);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+            z-index: 10;
+        }
+
+        .char.processed {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .char.matched {
+            background: #c8e6c9;
+            border-color: #388e3c;
+        }
+
+        .char.skipped {
+            background: #e0e0e0;
+            border-color: #999;
+            opacity: 0.6;
+        }
+
+        .char.error {
+            background: #ffebee;
+            border-color: #f44336;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .operation-display {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .operation-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #f57c00;
+        }
+
+        .operation-push {
+            color: #2e7d32;
+        }
+
+        .operation-pop {
+            color: #c62828;
+        }
+
+        .operation-skip {
+            color: #1976d2;
+        }
+
+        .stack-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .stack-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .stack-container {
+            position: relative;
+            min-height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 40px;
+        }
+
+        .stack-base {
+            position: absolute;
+            bottom: 0;
+            width: 200px;
+            height: 30px;
+            background: #333;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 5px;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stack-item {
+            width: 80px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-family: monospace;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            position: relative;
+            border: 3px solid #5568d3;
+        }
+
+        .stack-item-label {
+            position: absolute;
+            right: -70px;
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.5em;
+            white-space: nowrap;
+        }
+
+        .stack-item.pushing {
+            animation: pushAnimation 0.6s ease-out;
+        }
+
+        .stack-item.popping {
+            animation: popAnimation 0.6s ease-out;
+        }
+
+        @keyframes pushAnimation {
+            0% {
+                transform: translateY(-100px) scale(0.5);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(10px) scale(1.1);
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes popAnimation {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            40% {
+                transform: translateY(-10px) scale(1.1);
+            }
+            100% {
+                transform: translateY(-100px) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        .stack-pointer {
+            position: absolute;
+            right: -100px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            color: #f57c00;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateY(-50%) translateX(0); }
+            50% { opacity: 0.6; transform: translateY(-50%) translateX(-5px); }
+        }
+
+        .stack-empty {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .result.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .result.fail {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .step-counter {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+        }
+
+        .legend-box {
+            width: 25px;
+            height: 25px;
+            border-radius: 5px;
+            border: 2px solid;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Balanced Parentheses Validator</h1>
+        <p class="subtitle">Enter a string with numbers, letters, and symbols - we'll check just the parentheses!</p>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="inputString" placeholder="Enter: (a+b)*[c-d]/{e+f}" maxlength="50">
+                <button id="checkBtn" onclick="startVisualization()">Visualize</button>
+            </div>
+            <div class="quick-examples">
+                <span style="color: #666; font-size: 0.9em;">Try:</span>
+                <button class="example-btn" onclick="setExample('(a+b)*c')">(a+b)*c</button>
+                <button class="example-btn" onclick="setExample('{x[2]+y}')">{x[2]+y}</button>
+                <button class="example-btn" onclick="setExample('((a+b)*(c-d))')">((a+b)*(c-d))</button>
+                <button class="example-btn" onclick="setExample('func(x, [1,2,3])')">func(x, [1,2,3])</button>
+                <button class="example-btn" onclick="setExample('(a+b]*(c')">(a+b]*(c</button>
+                <button class="example-btn" onclick="setExample('if(x>5){y=10}')">if(x>5){y=10}</button>
+            </div>
+        </div>
+
+        <div class="visualization">
+            <div class="input-display" id="inputDisplay"></div>
+            
+            <div class="operation-display" id="operationDisplay">
+                <div class="operation-text">Ready to start...</div>
+            </div>
+
+            <div class="stack-section">
+                <div class="stack-label">Stack (Top → Bottom)</div>
+                <div class="stack-container">
+                    <div class="stack-base">BOTTOM OF STACK</div>
+                    <div class="stack" id="stack">
+                        <div class="stack-empty" id="stackEmpty">Stack is empty</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-counter" id="stepCounter"></div>
+            <div id="result"></div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #ffd93d; border-color: #ffc107;"></div>
+                    <span>Current</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #e3f2fd; border-color: #2196f3;"></div>
+                    <span>Bracket</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #c8e6c9; border-color: #388e3c;"></div>
+                    <span>Matched</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #e0e0e0; border-color: #999;"></div>
+                    <span>Skipped</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #ffebee; border-color: #f44336;"></div>
+                    <span>Error</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAnimating = false;
+        let stepCount = 0;
+
+        function setExample(str) {
+            document.getElementById('inputString').value = str;
+        }
+
+        function isOpenBracket(char) {
+            return char === '(' || char === '{' || char === '[';
+        }
+
+        function isCloseBracket(char) {
+            return char === ')' || char === '}' || char === ']';
+        }
+
+        function isBracket(char) {
+            return isOpenBracket(char) || isCloseBracket(char);
+        }
+
+        function matches(open, close) {
+            return (open === '(' && close === ')') ||
+                   (open === '{' && close === '}') ||
+                   (open === '[' && close === ']');
+        }
+
+        async function startVisualization() {
+            if (isAnimating) return;
+
+            const input = document.getElementById('inputString').value.trim();
+            
+            if (!input) {
+                alert('Please enter a string to check!');
+                return;
+            }
+
+            isAnimating = true;
+            stepCount = 0;
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('result').innerHTML = '';
+
+            await visualizeBalancedParentheses(input);
+
+            document.getElementById('checkBtn').disabled = false;
+            isAnimating = false;
+        }
+
+        async function visualizeBalancedParentheses(str) {
+            const inputDisplay = document.getElementById('inputDisplay');
+            const stackDiv = document.getElementById('stack');
+            const resultDiv = document.getElementById('result');
+            const operationDiv = document.getElementById('operationDisplay');
+            const stepCounterDiv = document.getElementById('stepCounter');
+
+            // Clear previous
+            inputDisplay.innerHTML = '';
+            stackDiv.innerHTML = '';
+            resultDiv.innerHTML = '';
+
+            // Display input characters with indices
+            for (let i = 0; i < str.length; i++) {
+                const charDiv = document.createElement('div');
+                const char = str[i];
+                charDiv.className = 'char ' + (isBracket(char) ? 'bracket' : 'other');
+                charDiv.innerHTML = `<span class="char-index">${i}</span>${char}`;
+                inputDisplay.appendChild(charDiv);
+            }
+
+            const chars = inputDisplay.children;
+            const stack = [];
+
+            showOperation('🚀 Starting validation - checking only parentheses...', '');
+            updateStepCounter();
+            await sleep(1200);
+
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                stepCount++;
+                updateStepCounter();
+                
+                chars[i].classList.add('current');
+                await sleep(400);
+
+                if (!isBracket(char)) {
+                    // Skip non-bracket characters
+                    showOperation(`⏭️ Skipping '${char}' (not a bracket)`, 'operation-skip');
+                    await sleep(500);
+                    chars[i].classList.remove('current');
+                    chars[i].classList.add('skipped');
+                    continue;
+                }
+
+                if (isOpenBracket(char)) {
+                    showOperation(`📥 PUSH: Adding opening bracket '${char}' to stack`, 'operation-push');
+                    stack.push(char);
+                    await pushToStack(char, stack.length);
+                    await sleep(800);
+                    chars[i].classList.remove('current');
+                    chars[i].classList.add('processed');
+                    
+                } else if (isCloseBracket(char)) {
+                    if (stack.length === 0) {
+                        showOperation(`❌ ERROR: Found closing '${char}' but stack is EMPTY!`, 'operation-pop');
+                        chars[i].classList.add('error');
+                        await sleep(1000);
+                        resultDiv.className = 'result fail';
+                        resultDiv.innerHTML = '❌ UNBALANCED<br><small>Closing bracket with no matching opening bracket</small>';
+                        return;
+                    }
+
+                    const top = stack[stack.length - 1];
+                    showOperation(`🔍 Checking: Does '${top}' match '${char}'?`, '');
+                    await sleep(700);
+
+                    if (matches(top, char)) {
+                        showOperation(`✅ MATCH! POP: Removing '${top}' from stack`, 'operation-pop');
+                        stack.pop();
+                        await popFromStack();
+                        await sleep(800);
+                        chars[i].classList.remove('current');
+                        chars[i].classList.add('matched');
+                        
+                        
+                        for (let j = i - 1; j >= 0; j--) {
+                            if (str[j] === top && chars[j].classList.contains('processed')) {
+                                chars[j].classList.remove('processed');
+                                chars[j].classList.add('matched');
+                                break;
+                            }
+                        }
+                    } else {
+                        showOperation(`❌ ERROR: '${top}' does NOT match '${char}'!`, 'operation-pop');
+                        chars[i].classList.add('error');
+                        await sleep(1000);
+                        resultDiv.className = 'result fail';
+                        resultDiv.innerHTML = '❌ UNBALANCED<br><small>Mismatched bracket types</small>';
+                        return;
+                    }
+                }
+            }
+
+            await sleep(600);
+
+            if (stack.length === 0) {
+                showOperation('✅ SUCCESS: Stack is empty - All brackets matched!', 'operation-push');
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = '✅ PERFECTLY BALANCED<br><small>All parentheses are properly matched!</small>';
+            } else {
+                showOperation(`❌ ERROR: Stack has ${stack.length} unmatched opening bracket(s)`, 'operation-pop');
+                resultDiv.className = 'result fail';
+                resultDiv.innerHTML = '❌ UNBALANCED<br><small>Opening brackets without matching closing brackets</small>';
+            }
+        }
+
+        function showOperation(text, className) {
+            const operationDiv = document.getElementById('operationDisplay');
+            operationDiv.innerHTML = `<div class="operation-text ${className}">${text}</div>`;
+        }
+
+        function updateStepCounter() {
+            const stepCounterDiv = document.getElementById('stepCounter');
+            stepCounterDiv.textContent = `Step: ${stepCount}`;
+        }
+
+        async function pushToStack(char, position) {
+            const stackDiv = document.getElementById('stack');
+            const stackEmpty = document.getElementById('stackEmpty');
+            if (stackEmpty) stackEmpty.remove();
+            
+            const item = document.createElement('div');
+            item.className = 'stack-item pushing';
+            item.innerHTML = `
+                ${char}
+                <span class="stack-item-label">TOP</span>
+                <span class="stack-pointer">👈</span>
+            `;
+            stackDiv.appendChild(item);
+
+            const allItems = stackDiv.querySelectorAll('.stack-item');
+            allItems.forEach((el, idx) => {
+                if (idx < allItems.length - 1) {
+                    const label = el.querySelector('.stack-item-label');
+                    const pointer = el.querySelector('.stack-pointer');
+                    if (label) label.remove();
+                    if (pointer) pointer.remove();
+                }
+            });
+
+            await sleep(600);
+        }
+
+        async function popFromStack() {
+            const stackDiv = document.getElementById('stack');
+            if (stackDiv.lastChild) {
+                stackDiv.lastChild.classList.add('popping');
+                await sleep(600);
+                stackDiv.removeChild(stackDiv.lastChild);
+
+                // Add TOP label to new top item
+                if (stackDiv.children.length > 0) {
+                    const newTop = stackDiv.lastChild;
+                    newTop.innerHTML = `
+                        ${newTop.textContent.trim()}
+                        <span class="stack-item-label">TOP</span>
+                        <span class="stack-pointer">👈</span>
+                    `;
+                } else {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.className = 'stack-empty';
+                    emptyMsg.id = 'stackEmpty';
+                    emptyMsg.textContent = 'Stack is empty';
+                    stackDiv.appendChild(emptyMsg);
+                }
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        document.getElementById('inputString').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                startVisualization();
+            }
+        });
+    </script>
+</body>
+</html>
